@@ -31,9 +31,12 @@ include("blocks/checkbox.jl")
 include("blocks/box.jl")
 include("blocks/toggle.jl")
 include("blocks/legend.jl")
+include("blocks/rangeslider.jl")
+include("blocks/modebar.jl")
 include("blocks/scene.jl")
 include("blocks/menu.jl")
 include("blocks/textbox.jl")
+include("blocks/animationcontrols.jl")
 
 export Axis
 export Axis3
@@ -48,6 +51,9 @@ export Label
 export Box
 export Toggle
 export Legend, axislegend
+export RangeSlider
+export Modebar
+export AnimationControls
 export LegendEntry, MarkerElement, PolyElement, LineElement, LegendElement
 export LScene
 export Menu
@@ -62,6 +68,8 @@ export tight_xticklabel_spacing!, tight_yticklabel_spacing!, tight_ticklabel_spa
 export set_close_to!
 export labelslider!, labelslidergrid!
 export addmouseevents!
+export enable_selection!, disable_selection!, SelectionRect, SelectionLasso, SelectionResult
+export enable_crosshair!, disable_crosshair!, CrosshairInteraction
 export interactions, register_interaction!, deregister_interaction!, activate_interaction!, deactivate_interaction!
 export MouseEventTypes, MouseEvent, ScrollEvent, KeysEvent
 export hlines!, vlines!, abline!, hspan!, vspan!

@@ -73,6 +73,7 @@ using Distributions: Distribution, VariateForm, Discrete, QQPair, pdf, quantile,
 import FileIO: save
 import FreeTypeAbstraction: height_insensitive_boundingbox
 using Printf: @sprintf
+import Printf
 using StatsFuns: logit, logistic
 # Imports from Base which we don't want to have to qualify
 using Base: RefValue
@@ -184,6 +185,23 @@ include("basic_recipes/waterfall.jl")
 include("basic_recipes/wireframe.jl")
 include("basic_recipes/textlabel.jl")
 include("basic_recipes/tooltip.jl")
+include("basic_recipes/cone3d.jl")
+include("basic_recipes/streamtube.jl")
+include("basic_recipes/isosurface.jl")
+include("basic_recipes/candlestick.jl")
+include("basic_recipes/ohlc.jl")
+include("basic_recipes/funnel.jl")
+include("basic_recipes/indicator.jl")
+include("basic_recipes/sunburst.jl")
+include("basic_recipes/treemap.jl")
+include("basic_recipes/icicle.jl")
+include("basic_recipes/sankey.jl")
+include("basic_recipes/parallelcoordinates.jl")
+include("basic_recipes/parallelcategories.jl")
+include("basic_recipes/splom.jl")
+include("basic_recipes/scatterternary.jl")
+include("basic_recipes/barpolar.jl")
+include("basic_recipes/datatable.jl")
 
 include("basic_recipes/makiecore_examples/scatter.jl")
 include("basic_recipes/makiecore_examples/lines.jl")
@@ -222,6 +240,7 @@ include("stats/crossbar.jl")
 include("stats/boxplot.jl")
 include("stats/violin.jl")
 include("stats/hexbin.jl")
+include("stats/histogram2d.jl")
 include("stats/dendrogram.jl")
 
 
@@ -229,6 +248,7 @@ include("stats/dendrogram.jl")
 include("interaction/events.jl")
 include("interaction/interactive_api.jl")
 include("interaction/ray_casting.jl")
+include("interaction/hover_template.jl")
 include("interaction/inspector.jl")
 
 # documentation and help functions
@@ -413,11 +433,20 @@ export content
 export resize_to_layout!
 
 include("makielayout/MakieLayout.jl")
+include("interaction/selection.jl")
+include("interaction/crosshair.jl")
 include("figureplotting.jl")
 include("basic_recipes/series.jl")
 include("basic_recipes/text.jl")
 include("basic_recipes/raincloud.jl")
 include("deprecated.jl")
+
+# Animation system (must be after MakieLayout + recording.jl)
+include("interaction/interpolation.jl")
+include("interaction/animation.jl")
+
+export animate!, pause!, resume!, seek!, stop!, Frame, MakieAnimation
+export interpolate_property, apply_easing
 
 export Heatmap, Image, Lines, LineSegments, Mesh, MeshScatter, Poly, Scatter, Surface, Text, Volume, Wireframe, Voxels
 export heatmap, image, lines, linesegments, mesh, meshscatter, poly, scatter, surface, text, volume, wireframe, voxels

@@ -492,10 +492,13 @@ function show_data(inspector::DataInspector, plot::Scatter, idx)
     pos = position_on_plot(plot, idx, apply_transform = false)
     proj_pos = shift_project(scene, apply_transform_and_model(plot, pos))
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        position2string(pos)
-    else
-        plot[:inspector_label][](plot, idx, pos)
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            position2string(pos)
+        else
+            plot[:inspector_label][](plot, idx, pos)
+        end
     end
     offset = ifelse(
         a.apply_tooltip_offset[],
@@ -543,10 +546,13 @@ function show_data(inspector::DataInspector, plot::MeshScatter, idx)
 
     pos = position_on_plot(plot, idx, apply_transform = false)
     proj_pos = shift_project(scene, apply_transform_and_model(plot, pos))
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        position2string(pos)
-    else
-        plot[:inspector_label][](plot, idx, pos)
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            position2string(pos)
+        else
+            plot[:inspector_label][](plot, idx, pos)
+        end
     end
     update_tooltip_alignment!(inspector, proj_pos; text)
 
@@ -567,10 +573,13 @@ function show_data(inspector::DataInspector, plot::Union{Lines, LineSegments}, i
         sv_getindex(plot.linewidth[], idx) + 2,
         a.offset[]
     )
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        position2string(eltype(plot[1][])(pos))
-    else
-        plot[:inspector_label][](plot, idx, eltype(plot[1][])(pos))
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            position2string(eltype(plot[1][])(pos))
+        else
+            plot[:inspector_label][](plot, idx, eltype(plot[1][])(pos))
+        end
     end
     update_tooltip_alignment!(inspector, proj_pos; text, offset)
     a.indicator_visible[] && (a.indicator_visible[] = false)
@@ -597,10 +606,13 @@ function show_data(inspector::DataInspector, plot::Mesh, idx)
         update!(indicator, arg1 = convert_arguments(LineSegments, bbox)[1], visible = true)
     end
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        bbox2string(bbox)
-    else
-        plot[:inspector_label][](plot, idx, bbox)
+    text = get_hover_template_text(plot, idx, origin(bbox))
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            bbox2string(bbox)
+        else
+            plot[:inspector_label][](plot, idx, bbox)
+        end
     end
     update_tooltip_alignment!(inspector, proj_pos; text)
 
@@ -617,10 +629,13 @@ function show_data(inspector::DataInspector, plot::Surface, idx)
     pos = position_on_plot(plot, idx, apply_transform = false)
 
     if !isnan(pos)
-        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-            position2string(pos)
-        else
-            plot[:inspector_label][](plot, idx, pos)
+        text = get_hover_template_text(plot, idx, pos)
+        if text === nothing
+            text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+                position2string(pos)
+            else
+                plot[:inspector_label][](plot, idx, pos)
+            end
         end
         update_tooltip_alignment!(inspector, proj_pos; text, offset = 0)
     else
@@ -675,11 +690,15 @@ function show_imagelike(inspector, plot, name, idx, edge_based, interpolate = pl
         return true
     end
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        color2text(name, x, y, z)
-    else
-        ins_p = z isa Colorant ? (pos[1], pos[2], z) : Point3f(pos[1], pos[2], z)
-        plot[:inspector_label][](plot, (i, j), ins_p)
+    _heatmap_pos = z isa Colorant ? (pos[1], pos[2], 0) : Point3f(pos[1], pos[2], z)
+    text = get_hover_template_text(plot, i isa Integer ? i : 1, _heatmap_pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            color2text(name, x, y, z)
+        else
+            ins_p = z isa Colorant ? (pos[1], pos[2], z) : Point3f(pos[1], pos[2], z)
+            plot[:inspector_label][](plot, (i, j), ins_p)
+        end
     end
 
     proj_pos = Point2f(mouseposition_px(inspector.root))
@@ -833,10 +852,13 @@ function show_data(inspector::DataInspector, plot::BarPlot, idx)
     if plot.direction[] === :x
         pos = reverse(pos)
     end
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        position2string(pos)
-    else
-        plot[:inspector_label][](plot, idx, pos)
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            position2string(pos)
+        else
+            plot[:inspector_label][](plot, idx, pos)
+        end
     end
     update_tooltip_alignment!(inspector, proj_pos; text)
 
@@ -852,11 +874,14 @@ function show_data(inspector::DataInspector, plot::Arrows3D, idx, source)
     p = vec2string(pos)
     v = vec2string(plot[2][][idx])
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        second = plot.argmode[] in (:direction, :directions) ? "Direction" : "Endpoint"
-        "Position:\n  $p\n$second:\n  $v"
-    else
-        plot[:inspector_label][](plot, idx, pos)
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            second = plot.argmode[] in (:direction, :directions) ? "Direction" : "Endpoint"
+            "Position:\n  $p\n$second:\n  $v"
+        else
+            plot[:inspector_label][](plot, idx, pos)
+        end
     end
     update_tooltip_alignment!(inspector, mpos; text)
     a.indicator_visible[] && (a.indicator_visible[] = false)
@@ -884,11 +909,14 @@ function show_data(inspector::DataInspector, plot::Arrows2D, _idx, source)
     p = vec2string(pos)
     v = vec2string(plot[2][][idx])
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        second = plot.argmode[] in (:direction, :directions) ? "Direction" : "Endpoint"
-        "Position:\n  $p\n$second:\n  $v"
-    else
-        plot[:inspector_label][](plot, idx, pos)
+    text = get_hover_template_text(plot, idx, pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            second = plot.argmode[] in (:direction, :directions) ? "Direction" : "Endpoint"
+            "Position:\n  $p\n$second:\n  $v"
+        else
+            plot[:inspector_label][](plot, idx, pos)
+        end
     end
     update_tooltip_alignment!(inspector, mpos; text)
     a.indicator_visible[] && (a.indicator_visible[] = false)
@@ -903,10 +931,13 @@ function show_data(inspector::DataInspector, plot::Contourf, idx, source::Mesh)
     level = plot.plots[1].color[][idx]
 
     mpos = Point2f(mouseposition_px(inspector.root))
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        @sprintf("level = %0.3f", level)
-    else
-        plot[:inspector_label][](plot, idx, mpos)
+    text = get_hover_template_text(plot, idx, Point3f(mpos[1], mpos[2], level))
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            @sprintf("level = %0.3f", level)
+        else
+            plot[:inspector_label][](plot, idx, mpos)
+        end
     end
     update_tooltip_alignment!(inspector, mpos; text)
 
@@ -971,13 +1002,16 @@ function show_data(inspector::DataInspector, plot::VolumeSlices, idx, child::Hea
     proj_pos = Point2f(mouseposition_px(inspector.root))
     world_pos = apply_transform_and_model(child, pos)
 
-    text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-        @sprintf(
-            "x: %0.6f\ny: %0.6f\nz: %0.6f\n%0.6f0",
-            world_pos[1], world_pos[2], world_pos[3], val
-        )
-    else
-        plot[:inspector_label][](plot, (i, j), world_pos)
+    text = get_hover_template_text(plot, i, world_pos)
+    if text === nothing
+        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+            @sprintf(
+                "x: %0.6f\ny: %0.6f\nz: %0.6f\n%0.6f0",
+                world_pos[1], world_pos[2], world_pos[3], val
+            )
+        else
+            plot[:inspector_label][](plot, (i, j), world_pos)
+        end
     end
 
     update_tooltip_alignment!(inspector, proj_pos; text)
@@ -1025,12 +1059,15 @@ function show_data(inspector::DataInspector, plot::Band, idx::Integer, mesh::Mes
 
         # Update tooltip
 
-        text = if to_value(get(plot, :inspector_label, automatic)) == automatic
-            P1 = apply_transform_and_model(mesh, P1, Point2f)
-            P2 = apply_transform_and_model(mesh, P2, Point2f)
-            @sprintf("(%0.3f, %0.3f) .. (%0.3f, %0.3f)", P1[1], P1[2], P2[1], P2[2])
-        else
-            plot[:inspector_label][](plot, right, (P1, P2))
+        text = get_hover_template_text(plot, idx, P1)
+        if text === nothing
+            text = if to_value(get(plot, :inspector_label, automatic)) == automatic
+                P1 = apply_transform_and_model(mesh, P1, Point2f)
+                P2 = apply_transform_and_model(mesh, P2, Point2f)
+                @sprintf("(%0.3f, %0.3f) .. (%0.3f, %0.3f)", P1[1], P1[2], P2[1], P2[2])
+            else
+                plot[:inspector_label][](plot, right, (P1, P2))
+            end
         end
         update_tooltip_alignment!(inspector, mouseposition_px(inspector.root); text)
     else
@@ -1052,11 +1089,14 @@ function show_data(inspector::DataInspector, spy::Spy, idx, picked_plot)
     a = inspector.attributes
     proj_pos = Point2f(mouseposition_px(inspector.root))
     idx2d = spy.index_map[][idx]
-    text = if to_value(get(scatter, :inspector_label, automatic)) == automatic
-        z = spy.z[][idx2d...]
-        color2text("S", idx2d..., z)
-    else
-        scatter.inspector_label[](spy, idx2d, spy.z[][idx2d...])
+    z_val = spy.z[][idx2d...]
+    text = get_hover_template_text(spy, idx, Point3f(idx2d[1], idx2d[2], z_val))
+    if text === nothing
+        text = if to_value(get(scatter, :inspector_label, automatic)) == automatic
+            color2text("S", idx2d..., z_val)
+        else
+            scatter.inspector_label[](spy, idx2d, z_val)
+        end
     end
     offset = ifelse(
         a.apply_tooltip_offset[],

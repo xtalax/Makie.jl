@@ -1626,6 +1626,88 @@ const EntryGroup = Tuple{Any, Vector{LegendEntry}}
         gridsvalign = :center
         "The align mode of the legend in its parent GridLayout."
         alignmode = Inside()
+        "Controls if clicking legend entries toggles plot visibility."
+        toggleable::Bool = true
+    end
+end
+
+@Block RangeSlider begin
+    selected_indices::Observable{Tuple{Int, Int}}
+    displayed_sliderfractions::Observable{Tuple{Float64, Float64}}
+    @attributes begin
+        "The horizontal alignment of the slider in its suggested bounding box."
+        halign = :center
+        "The vertical alignment of the slider in its suggested bounding box."
+        valign = :center
+        "The width setting of the slider."
+        width = Auto()
+        "The height setting of the slider."
+        height = Auto()
+        "The range of values that the slider can pick from."
+        range = 0:0.01:10
+        "Controls if the parent layout can adjust to this element's width"
+        tellwidth::Bool = true
+        "Controls if the parent layout can adjust to this element's height"
+        tellheight::Bool = true
+        "The start values of the slider or the values that are closest in the slider range."
+        startvalues = Makie.automatic
+        "The current interval of the slider. Don't set this manually, use the function `set_close_to!`."
+        interval = (0, 0)
+        "The width of the slider line"
+        linewidth::Float64 = 10.0
+        "The color of the slider when the mouse hovers over it."
+        color_active_dimmed::RGBAf = COLOR_ACCENT_DIMMED[]
+        "The color of the slider when the mouse clicks and drags the slider."
+        color_active::RGBAf = COLOR_ACCENT[]
+        "The color of the slider when it is not interacted with."
+        color_inactive::RGBAf = RGBf(0.94, 0.94, 0.94)
+        "Controls if the slider has a horizontal orientation or not."
+        horizontal::Bool = true
+        "The align mode of the slider in its parent GridLayout."
+        alignmode = Inside()
+        "Controls if the buttons snap to valid positions or move freely"
+        snap::Bool = true
+    end
+end
+
+@Block Modebar begin
+    @attributes begin
+        "The horizontal alignment of the modebar in its suggested bounding box."
+        halign = :right
+        "The vertical alignment of the modebar in its suggested bounding box."
+        valign = :top
+        "The width setting of the modebar."
+        width = Auto()
+        "The height setting of the modebar."
+        height = Auto()
+        "Controls if the parent layout can adjust to this element's width"
+        tellwidth::Bool = false
+        "Controls if the parent layout can adjust to this element's height"
+        tellheight::Bool = false
+        "The size of each button."
+        buttonsize = 30
+        "The gap between buttons."
+        buttongap = 4
+        "The corner radius for button backgrounds."
+        cornerradius = 4
+        "The number of segments for rounded corners."
+        cornersegments = 10
+        "The background color of the modebar."
+        backgroundcolor = RGBAf(0.97, 0.97, 0.97, 0.9)
+        "The frame color of the modebar."
+        framecolor = RGBf(0.8, 0.8, 0.8)
+        "The button color."
+        buttoncolor = RGBf(0.5, 0.5, 0.5)
+        "The active button color."
+        buttoncolor_active = COLOR_ACCENT[]
+        "The font size for button labels."
+        fontsize = 14.0f0
+        "The font family."
+        font = :regular
+        "The label color."
+        labelcolor = RGBf(0.3, 0.3, 0.3)
+        "The align mode in its parent GridLayout."
+        alignmode = Inside()
     end
 end
 

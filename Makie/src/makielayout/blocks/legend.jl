@@ -39,6 +39,39 @@ function _toggle_all_legend_visibilities_synchronized!(entry_groups)
     return
 end
 
+function _isolate_hovered_legend_entry!(mpos, entry_groups, entryshades, isolated_state)
+    # Find which entry was double-clicked
+    for ((title, entries), shades) in zip(entry_groups, entryshades)
+        for (entry, shade) in zip(entries, shades)
+            if mpos in shade.layoutobservables.computedbbox[]
+                if isolated_state[]
+                    # Already isolated — restore all entries to visible
+                    for (_, es) in entry_groups, e in es
+                        foreach_plot(e) do p
+                            p.visible = true
+                        end
+                    end
+                    isolated_state[] = false
+                else
+                    # Isolate: hide all entries except the clicked one
+                    for (_, es) in entry_groups, e in es
+                        foreach_plot(e) do p
+                            p.visible = false
+                        end
+                    end
+                    # Show only the clicked entry
+                    foreach_plot(entry) do p
+                        p.visible = true
+                    end
+                    isolated_state[] = true
+                end
+                return
+            end
+        end
+    end
+    return
+end
+
 function initialize_block!(leg::Legend; entrygroups)
     entry_groups = convert(Observable{Vector{Tuple{Any, Vector{LegendEntry}}}}, entrygroups)
     blockscene = leg.blockscene
@@ -356,29 +389,56 @@ function initialize_block!(leg::Legend; entrygroups)
         relayout()
     end
 
-    # Process hide/show events
-    sevents = events(blockscene)
-    on(scene, sevents.mousebutton, priority = 1) do event
-        mpos = sevents.mouseposition[]
-        if (event.action == Mouse.release) && in(mpos, legend_area[])
-            if event.button == Mouse.left
-                # Find hovered entry and toggle visibility for all connected plots
-                _toggle_hovered_legend_visibilities!(mpos, entry_groups[], entryshades)
-            elseif event.button == Mouse.right
-                # Toggle all connected plot visibilities without synchronization
-                for (_, entries) in entry_groups[], e in entries
-                    toggle_visibility!(e)
-                end
-            elseif event.button == Mouse.middle
-                # Synchronized toggle of all connected plot visibilities
-                # (if they differ synchronize all to true, otherwise toggle)
-                _toggle_all_legend_visibilities_synchronized!(entry_groups[])
-            else
-                return Consume(false)
-            end
-            return Consume(true)
+    # Track whether we are in an "isolated" state (double-click isolate/restore)
+    isolated_state = Ref(false)
+
+    # Process hide/show events via addmouseevents! for proper click/doubleclick handling
+    mouseevents = addmouseevents!(blockscene, legend_area)
+
+    onmouseleftclick(mouseevents) do event
+        # Guard: only toggle if the legend has the toggleable attribute set to true
+        toggleable = hasproperty(leg, :toggleable) ? leg.toggleable[] : true
+        toggleable || return Consume(false)
+
+        mpos = event.px
+        # Find hovered entry and toggle visibility for all connected plots
+        _toggle_hovered_legend_visibilities!(mpos, entry_groups[], entryshades)
+        # Any single click exits isolated state tracking
+        isolated_state[] = false
+        return Consume(true)
+    end
+
+    onmouseleftdoubleclick(mouseevents) do event
+        toggleable = hasproperty(leg, :toggleable) ? leg.toggleable[] : true
+        toggleable || return Consume(false)
+
+        mpos = event.px
+        # Double-click isolates a single entry or restores all
+        _isolate_hovered_legend_entry!(mpos, entry_groups[], entryshades, isolated_state)
+        return Consume(true)
+    end
+
+    onmouserightclick(mouseevents) do event
+        toggleable = hasproperty(leg, :toggleable) ? leg.toggleable[] : true
+        toggleable || return Consume(false)
+
+        # Toggle all connected plot visibilities without synchronization
+        for (_, entries) in entry_groups[], e in entries
+            toggle_visibility!(e)
         end
-        return Consume(false)
+        isolated_state[] = false
+        return Consume(true)
+    end
+
+    onmousemiddleclick(mouseevents) do event
+        toggleable = hasproperty(leg, :toggleable) ? leg.toggleable[] : true
+        toggleable || return Consume(false)
+
+        # Synchronized toggle of all connected plot visibilities
+        # (if they differ synchronize all to true, otherwise toggle)
+        _toggle_all_legend_visibilities_synchronized!(entry_groups[])
+        isolated_state[] = false
+        return Consume(true)
     end
 
     # trigger suggestedbbox
